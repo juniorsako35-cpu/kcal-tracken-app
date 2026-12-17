@@ -8,7 +8,7 @@ Ein Ernährungstagebuch für iPhone und Android: Kalorien, Makros, Wasser, Rezep
 |---|---|
 | **Dashboard** | Animierter Kalorien-Ring (übrig / über Ziel), Fortschrittsringe für Protein, Kohlenhydrate und Fett, Kalorien je Mahlzeit, Ballaststoffe, Tageswechsel per Pfeil oder Kalender |
 | **Tagebuch** | Frühstück, Mittagessen, Abendessen und Snacks. Antippen zum Ändern der Menge, Verschieben in eine andere Mahlzeit oder Löschen (mit „Rückgängig“) |
-| **Lebensmittel-Datenbank** | 8.422 Lebensmittel aus USDA SR28 (Laborwerte, offline), davon 311 Alltagslebensmittel mit deutschem Namen. Dazu Millionen Supermarkt-Produkte live über Open Food Facts |
+| **Lebensmittel-Datenbank** | 8.422 Lebensmittel aus USDA SR28 (Laborwerte, offline), davon 349 Alltagslebensmittel und Backwaren mit deutschem Namen. Dazu Millionen Produkte aus aller Welt live über Open Food Facts; ohne deutschen Treffer startet die Online-Suche automatisch |
 | **Hinzufügen** | Suche, Barcode-Scanner (Kamera, Foto oder EAN-Eingabe), Mengen in g/ml, Portionen und Stückzahlen, Favoriten, „Zuletzt“, eigene Lebensmittel, Schnelleintrag |
 | **Assistent** | Freitext wie „200 g Hähnchenbrust, 150 g Reis und etwas Gemüse“ wird in einzelne Einträge zerlegt. Geschätzte Mengen sind markiert und mit Begründung versehen; du prüfst alles vor dem Speichern |
 | **Wasser** | Schnellknöpfe +250/+500/+750 ml, eigene Mengen, Trinkziel, Fortschrittsglas |
@@ -21,7 +21,7 @@ Ein Ernährungstagebuch für iPhone und Android: Kalorien, Makros, Wasser, Rezep
 
 - **Assistent ohne Cloud-KI.** Der Assistent ist ein Sprach-Parser, der auf dem Gerät läuft und mit der Lebensmitteldatenbank arbeitet. Er erfindet keine Nährwerte, und es fallen keine Kosten an. Ein großes Sprachmodell (z. B. für Fotos von Mahlzeiten) bräuchte einen kostenpflichtigen oder kontingentierten API-Schlüssel und einen Server, um den Schlüssel sicher zu halten. Darauf wurde bewusst verzichtet.
 - **Kein Cloud-Sync.** Es gibt kein Konto. Die Daten liegen nur auf dem Gerät (IndexedDB). Zum Gerätewechsel exportierst du eine Sicherung und importierst sie auf dem neuen Gerät. Sync zwischen mehreren Geräten wäre z. B. mit Supabase (Gratis-Tarif) nachrüstbar, braucht dann aber Konto, Anmeldung und Datenschutzerklärung.
-- **Deutsche Produkte.** Die Grunddatenbank stammt aus den USA. Typisch deutsche Produkte wie Magerquark oder Markenartikel findest du über „Online nach … suchen“ (Open Food Facts) oder per Barcode.
+- **Deutsche Spezialitäten.** Die Grunddatenbank stammt aus den USA. Was dort fehlt (z. B. Laugenbrezel, Mohnbrötchen, Magerquark, Markenartikel), findet die App automatisch in der weltweiten Online-Suche von Open Food Facts oder per Barcode.
 - **Schätzungen** sind immer markiert: geschätzte Portionsgrößen, unvollständige Produktdaten und aus kJ umgerechnete Werte.
 
 ### Gesundheit

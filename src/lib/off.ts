@@ -3,7 +3,7 @@
 import type { Food, Portion } from './types';
 
 const FIELDS = [
-  'code', 'product_name', 'product_name_de', 'generic_name_de', 'brands', 'nutriments',
+  'code', 'product_name', 'product_name_de', 'product_name_en', 'generic_name_de', 'brands', 'nutriments',
   'serving_quantity', 'serving_size', 'quantity', 'product_quantity', 'product_quantity_unit', 'nutrition_data_per',
 ].join(',');
 
@@ -11,6 +11,7 @@ interface OffProduct {
   code?: string;
   product_name?: string;
   product_name_de?: string;
+  product_name_en?: string;
   generic_name_de?: string;
   brands?: string;
   nutriments?: Record<string, unknown>;
@@ -46,7 +47,7 @@ export function offToFood(p: OffProduct): Food | null {
   const carb = num(n['carbohydrates_100g']);
   const fat = num(n['fat_100g']);
   const fib = num(n['fiber_100g']);
-  const name = (p.product_name_de || p.product_name || p.generic_name_de || '').trim();
+  const name = (p.product_name_de || p.product_name || p.product_name_en || p.generic_name_de || '').trim();
   if (!name) return null;
   const unit: 'g' | 'ml' =
     p.nutrition_data_per === '100ml' || (p.product_quantity_unit ?? '').toLowerCase() === 'ml' || /\d\s*(ml|cl|l)\b/i.test(p.quantity ?? '')
@@ -83,10 +84,13 @@ export async function offByBarcode(code: string, signal?: AbortSignal): Promise<
   return { kind: 'ok', food };
 }
 
-/** Product search. OFF allows ~10 searches per minute, so the app only searches on request. */
+/**
+ * Worldwide product search (products from every country, German names preferred).
+ * OFF allows about 10 searches per minute, so the app searches on request or once per typing pause.
+ */
 export async function offSearch(q: string, signal?: AbortSignal): Promise<Food[]> {
   const url =
-    `https://de.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}` +
+    `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&lc=de` +
     `&search_simple=1&action=process&json=1&page_size=30&sort_by=unique_scans_n&fields=${FIELDS}`;
   const r = await fetch(url, { signal });
   if (r.status === 429) throw new Error('Zu viele Suchanfragen – bitte kurz warten.');

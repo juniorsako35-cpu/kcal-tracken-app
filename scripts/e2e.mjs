@@ -46,6 +46,7 @@ await ctx.route(/openfoodfacts\.org/, (route) => {
   const u = route.request().url();
   if (u.includes('/api/v2/product/4000000000006')) return route.fulfill({ json: { status: 1, product: TEST_PRODUCT } });
   if (u.includes('/api/v2/product/')) return route.fulfill({ status: 404, json: { status: 0 } });
+  if (u.includes('search.pl') && !u.startsWith('https://world.openfoodfacts.org/')) return route.fulfill({ status: 500, json: {} });
   if (u.includes('search.pl')) return route.fulfill({ json: { products: [TEST_PRODUCT, { code: '1', product_name: 'Ohne Nährwerte', nutriments: {} }] } });
   return route.abort();
 });
@@ -136,8 +137,8 @@ await step('assistant: example sentence → 3 items → add', async () => {
 await step('OFF search + product with portion (250 ml)', async () => {
   await sheet().getByRole('button', { name: 'Suche' }).click();
   await page.fill('#food-search', 'haferdrink');
-  await sheet().getByRole('button', { name: /Online nach/ }).click();
-  await sheet().locator('.list-item', { hasText: 'TEST Haferdrink' }).click();
+  // no German hit in the local database → worldwide online search starts by itself
+  await sheet().locator('.list-item', { hasText: 'TEST Haferdrink' }).click({ timeout: 5000 });
   // default unit for OFF with portion: 1 Portion (250 ml) → 115 kcal
   expect(await sheet().getByRole('button', { name: /Hinzufügen · 115 kcal/ }).count(), 'OFF portion 115 kcal');
   await sheet().getByRole('button', { name: /Hinzufügen · 115 kcal/ }).click();

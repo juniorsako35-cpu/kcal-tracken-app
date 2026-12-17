@@ -82,6 +82,16 @@ export function FoodSearch({ onSelect, autoFocus, allowRecipes = true }: { onSel
     }
   };
 
+  // No German-named hit in the local database (e.g. "Laugenbrezel", a brand, a foreign product):
+  // search Open Food Facts automatically after a short typing pause (once per query, rate-limit friendly).
+  const hasGoodLocal = mineHits.length > 0 || local.some((f) => !f.sub?.includes('englische Bezeichnung'));
+  useEffect(() => {
+    if (!foods || !online || query.length < 3 || hasGoodLocal || off.q === query) return;
+    const t = window.setTimeout(runOff, 900);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, hasGoodLocal, online, foods]);
+
   const listFor = (f: Filter): Food[] =>
     f === 'recent' ? recents : f === 'fav' ? favorites.map((x) => x.food) : f === 'custom' ? custom : recipeFoods;
 
@@ -157,6 +167,8 @@ export function FoodSearch({ onSelect, autoFocus, allowRecipes = true }: { onSel
             </>
           )}
 
+          {hasGoodLocal ? (
+            <>
           <h3 className="section-title">
             Lebensmittel <small>{foods ? `${local.length}${local.length === 40 ? '+' : ''} Treffer` : ''}</small>
           </h3>
@@ -169,7 +181,7 @@ export function FoodSearch({ onSelect, autoFocus, allowRecipes = true }: { onSel
           )}
 
           <h3 className="section-title">
-            Supermarkt-Produkte <small>Open Food Facts</small>
+            Produkte weltweit <small>Open Food Facts</small>
           </h3>
           {off.state === 'done' && off.q === query ? (
             <div className="list">
@@ -187,7 +199,42 @@ export function FoodSearch({ onSelect, autoFocus, allowRecipes = true }: { onSel
             </button>
           )}
           {off.state === 'error' && <p className="note warn">{off.err}</p>}
-          <p className="note" style={{ marginTop: 8 }}>Produktdaten: Open Food Facts (ODbL). Grunddatenbank: USDA SR Legacy.</p>
+            </>
+          ) : (
+            <>
+          <h3 className="section-title">
+            Produkte weltweit <small>Open Food Facts</small>
+          </h3>
+          {off.state === 'done' && off.q === query ? (
+            <div className="list">
+              {off.items.length ? (
+                off.items.map((f) => <FoodRow key={f.key} food={f} onClick={() => onSelect(f)} />)
+              ) : (
+                <div className="empty">Keine Produkte mit Nährwerten gefunden.</div>
+              )}
+            </div>
+          ) : off.state === 'loading' ? (
+            <div className="card center muted">Suche in Open Food Facts …</div>
+          ) : (
+            <button className="btn block" onClick={runOff} disabled={!online}>
+              <Icon name="globe" size={20} /> {online ? `Online nach „${query}“ suchen` : 'Offline – Online-Suche nicht möglich'}
+            </button>
+          )}
+          {off.state === 'error' && <p className="note warn">{off.err}</p>}
+          <h3 className="section-title">
+            Lebensmittel <small>{foods ? `${local.length}${local.length === 40 ? '+' : ''} Treffer` : ''}</small>
+          </h3>
+          {foodsError && <div className="callout">{foodsError}</div>}
+          {!foods && !foodsError && <div className="empty">Datenbank wird geladen …</div>}
+          {foods && (
+            <div className="list">
+              {local.length ? local.map((f) => <FoodRow key={f.key} food={f} onClick={() => onSelect(f)} />) : <div className="empty">Keine Treffer in der Grunddatenbank.</div>}
+            </div>
+          )}
+
+            </>
+          )}
+          <p className="note" style={{ marginTop: 8 }}>Produkte aus allen Ländern: Open Food Facts (ODbL). Grunddatenbank: USDA SR Legacy.</p>
         </>
       )}
     </div>

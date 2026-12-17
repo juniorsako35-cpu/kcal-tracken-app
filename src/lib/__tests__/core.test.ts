@@ -76,6 +76,14 @@ describe('search', () => {
     expect(searchIndex(index, 'haferfl')[0].food.name).toBe('Haferflocken');
     expect(searchIndex(index, 'banane')[0].food.name).toBe('Banane, roh');
   });
+  it('finds German bakery items', () => {
+    expect(searchIndex(index, 'brötchen')[0].food.name).toBe('Brötchen / Kaiserbrötchen (Weizen)');
+    expect(searchIndex(index, 'berliner')[0].food.name).toBe('Berliner / Krapfen (Marmelade)');
+    expect(searchIndex(index, 'zimtschnecke')[0].food.name).toMatch(/^Zimtschnecke/);
+    expect(searchIndex(index, 'apfelstrudel')[0].food.name).toBe('Apfelstrudel');
+    expect(searchIndex(index, 'streuselkuchen')[0].food.name).toMatch(/^Streuselkuchen/);
+    expect(searchIndex(index, 'knäckebrot')[0].food.name).toMatch(/^Knäckebrot/);
+  });
   it('also finds English-only USDA foods', () => {
     expect(searchIndex(index, 'quinoa').length).toBeGreaterThan(0);
     expect(searchIndex(index, 'avocado oil').length).toBeGreaterThan(0);
